@@ -8,6 +8,7 @@ Simulation), and nothing else. The programs are:
 | `ardupilot\build\sitl\bin\arducopter.exe` | ArduCopter V4.6.3 (koafc-sitl-4.6.3's commit) | `4.6.3` / `koafc-sitl-4.6.3` | `12a6efea39425b084234551355470341f71f79d4` (branch ArduPilot-4.6, one commit after tag Copter-4.6.3) | 3 files, +18 / -1 |
 | `ardupilot\build\sitl\bin\arducopter-4.7.1.exe` | ArduCopter V4.7.1 (koafc-sitl-4.7.1's commit) | `4.7.1` / `koafc-sitl-4.7.1` | `dbe792162d06cab66c3475fd5556bf7a120f119e` (tag Copter-4.7.1) | 3 files, +18 / -1 |
 | `ardupilot\build\sitl\bin\arduplane-4.7.1.exe` (KOAFC Plane Simulation) | ArduPlane V4.7.1 (koafc-sitl-4.7.1's commit) | `4.7.1` / `koafc-sitl-4.7.1` (the same tag, built with `./waf plane`) | `dbe792162d06cab66c3475fd5556bf7a120f119e` (tag Copter-4.7.1; one ArduPilot tree for every vehicle) | the same 3 files |
+| `ardupilot\build\sitl\bin\arduplane-4.7.3.exe` (KOAFC Plane Simulation) | ArduPlane V4.7.3 (53fb1e14, the build checkout's commit; see the branch's README-KOAFC.md) | `plane-4.7.3` / `koafc-sitl-plane-4.7.3` | `d9c5097c3d8333435712ffed86bca8ce00c4bb46` (tag Plane-4.7.3) | the same 3 files |
 
 Each branch has these commits, in order:
 
@@ -27,7 +28,7 @@ The same three changes in both versions (and so in the plane build) (not limited
 - `libraries/AP_NavEKF3/AP_NavEKF3_VehicleStatus.cpp`: no 10 s GPS stability wait before the EKF aligns, and the GPS
   quality checks (speed / vertical accuracy, innovations) are passed, so the simulated GPS is never called a glitch.
 
-`git show koafc-sitl-4.6.3` and `git show koafc-sitl-4.7.1` show the exact changes.
+`git show koafc-sitl-4.6.3`, `git show koafc-sitl-4.7.1` and `git show koafc-sitl-plane-4.7.3~1` show the exact changes.
 
 ## Building (Windows, Cygwin, as the shipped programs were built)
 
@@ -41,7 +42,7 @@ The shipped programs were built on Windows 10 under Cygwin 64-bit with ArduPilot
 
    ```sh
    git clone <this repository> koafc-sitl && cd koafc-sitl
-   git checkout koafc-sitl-4.6.3        # or koafc-sitl-4.7.1
+   git checkout koafc-sitl-4.6.3        # or koafc-sitl-4.7.1, or koafc-sitl-plane-4.7.3 (./waf plane)
    python3.9 ./waf configure --board sitl --no-submodule-update
    python3.9 ./waf copter               # or, on koafc-sitl-4.7.1, ./waf plane for arduplane
    ```
