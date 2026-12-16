@@ -96,6 +96,11 @@ void JSON::set_interface_ports(const char* address, const int port_in, const int
     }
     control_port = port_out;
 
+    // KOAFC: physics on this PC - take its sensor packets on the loopback only, never from the LAN
+    if (strncmp(target_ip, "127.", 4) == 0 && !sock.bind("127.0.0.1", 0)) {
+        printf("JSON: bind to 127.0.0.1 failed\n");
+    }
+
     printf("JSON control interface set to %s:%u\n", target_ip, control_port);
 }
 

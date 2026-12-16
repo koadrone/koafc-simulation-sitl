@@ -339,6 +339,8 @@ void UARTDriver::_tcp_start_connection(uint16_t port, bool wait_for_connection)
             _listen_sockaddr.sin_port = htons(_sitlState->base_port() + port);
         }
         _listen_sockaddr.sin_family = AF_INET;
+        // KOAFC: the TCP serial ports (5760/5762/5763) listen on this PC only, never the LAN
+        _listen_sockaddr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
         _listen_fd = socket(AF_INET, SOCK_STREAM, 0);
         if (_listen_fd == -1) {
@@ -508,6 +510,16 @@ void UARTDriver::_udp_start_client(const char *address, uint16_t port)
     // try to setup for broadcast, this may fail if insufficient privileges
     int one = 1;
     setsockopt(_fd,SOL_SOCKET,SO_BROADCAST,(char *)&one,sizeof(one));
+
+    // KOAFC: a client of this PC sends from this PC's loopback only (no 0.0.0.0 socket)
+    if ((ntohl(sockaddr.sin_addr.s_addr) >> 24) == 127) {
+        struct sockaddr_in local {};
+        local.sin_family = AF_INET;
+        local.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        if (bind(_fd, (struct sockaddr *)&local, sizeof(local)) == -1) {
+            fprintf(stderr, "udp bind to 127.0.0.1 failed - %s\n", strerror(errno));
+        }
+    }
 
     ret = connect(_fd, (struct sockaddr *)&sockaddr, sizeof(sockaddr));
     if (ret == -1) {
