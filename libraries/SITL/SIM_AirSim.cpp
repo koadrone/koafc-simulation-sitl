@@ -249,11 +249,14 @@ bool AirSim::parse_sensors(const char *json)
                     }
                     v->data[n] = strtof(p, nullptr);
                     n++;
-                    p = strchr(p,',');
-                    if (!p) {
+                    // KOAFC 570: stop at this array's own ']' - it used to read on to the last comma of the
+                    // packet, which is harmless only while the array is the last thing in it.
+                    const char *comma = strchr(p, ',');
+                    const char *close = strchr(p, ']');
+                    if (!comma || (close && close < comma)) {
                         break;
                     }
-                    p++;
+                    p = comma + 1;
                 }
                 v->length = n;
                 break;
@@ -339,6 +342,15 @@ void AirSim::recv_fdm(const sitl_input& input)
     rcin_chan_count = MIN(state.rc.rc_channels.length, 12);
     for (uint8_t i=0; i < rcin_chan_count; i++) {
         rcin[i] = state.rc.rc_channels.data[i];
+    }
+
+    // KOAFC 570: the engine's rotor speeds (rpm) -> rpm[] -> SIM ESC telemetry (ESC.RPM). Its own mask, not
+    // motor_mask: that one also makes the battery follow the throttle (SITL_State), which the engine switches itself.
+    const uint8_t rotor_count = MIN(state.rotors.rpm.length, ARRAY_SIZE(rpm));
+    esc_rpm_mask = 0;
+    for (uint8_t i=0; i < rotor_count; i++) {
+        rpm[i] = state.rotors.rpm.data[i];
+        esc_rpm_mask |= 1U << i;
     }
 
     // Update Rangefinder data, max sensors limit as defined
