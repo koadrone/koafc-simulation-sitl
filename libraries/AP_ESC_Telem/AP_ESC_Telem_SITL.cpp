@@ -17,6 +17,7 @@
 #include "AP_ESC_Telem.h"
 #include <AP_HAL/AP_HAL.h>
 #include <SITL/SITL.h>
+#include <AP_BattMonitor/AP_BattMonitor.h> // KOAFC 570
 
 #if CONFIG_HAL_BOARD == HAL_BOARD_SITL
 
@@ -43,7 +44,7 @@ void AP_ESC_Telem_SITL::update()
         // ESC telem messages for all channels
         return;
     }
-    uint32_t mask = sitl->state.motor_mask;
+    uint32_t mask = sitl->state.motor_mask | sitl->state.esc_rpm_mask; // KOAFC 570: was motor_mask only
 
     /*
       mask out motors we should not be providing telemetry for. On
@@ -68,7 +69,11 @@ void AP_ESC_Telem_SITL::update()
         // some fake values so that is_telemetry_active() returns true
         TelemetryData t {
             .temperature_cdeg = 3200,
+#if AP_BATTERY_ENABLED
+            .voltage = AP::battery().voltage(), // KOAFC 570: the flight controller's battery voltage, was 16.8
+#else
             .voltage = 16.8f,
+#endif
             .current = 0.8f,
             .consumption_mah = 1.0f,
             .motor_temp_cdeg = 3500,

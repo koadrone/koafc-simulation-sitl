@@ -73,6 +73,7 @@ struct sitl_fdm {
     uint8_t num_motors;
     uint32_t motor_mask;
     float rpm[32];         // RPM of all motors
+    uint32_t esc_rpm_mask; // KOAFC 570: motors the simulator sent rpm for (ESC telemetry only, not the battery)
     uint8_t rcin_chan_count;
     float  rcin[12];         // RC input 0..1
     double range;           // rangefinder value

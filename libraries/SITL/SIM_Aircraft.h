@@ -215,6 +215,7 @@ protected:
 
     uint32_t motor_mask;
     float rpm[32];
+    uint32_t esc_rpm_mask = 0; // KOAFC 570
     uint8_t rcin_chan_count;
     float rcin[12];
 
