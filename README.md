@@ -57,6 +57,27 @@ The submodules are already in the tree as plain files, so the build must not try
 `--no-submodule-update` says so, and neither `git submodule update` nor a network connection is needed. The shipped
 programs were built with Cygwin's python3.9 (with empy 3.3.4, pexpect and future installed for it).
 
+## The -2 builds (2026-12-16)
+
+Newer builds of the same programs, one or two commits on top of the tags above (the old tags stay where they are):
+
+| Shipped program | Says on start | Tag here (branch) | On top of | What the commits add |
+|---|---|---|---|---|
+| `arducopter.exe` | ArduCopter V4.6.3 (f4ca9d8e) | `koafc-sitl-4.6.3-2` (`4.6.3`) | `koafc-sitl-4.6.3` | this PC only (sockets); ESC rpm |
+| `arducopter-4.7.1.exe` | ArduCopter V4.7.1 (48f0d526) | `koafc-sitl-4.7.1-2` (`4.7.1`) | `koafc-sitl-4.7.1` | this PC only (sockets); ESC rpm |
+| `arduplane-4.7.3.exe` (KOAFC Plane Simulation) | ArduPlane V4.7.3 (77d6a4be, the build checkout's commit) | `koafc-sitl-plane-4.7.3-2` (`plane-4.7.3`) | `koafc-sitl-plane-4.7.3` | this PC only (sockets) |
+
+- **This PC only** (`libraries/AP_HAL_SITL/UARTDriver.cpp`, `libraries/AP_RCProtocol/AP_RCProtocol_UDP.cpp`,
+  `libraries/SITL/SIM_JSON.cpp`, and for the copter also `libraries/SITL/SIM_AirSim.cpp`): the TCP serial ports (5760, 5762,
+  5763) listen on 127.0.0.1, the RC input (UDP 5501) binds 127.0.0.1, a UDP client to 127.x binds 127.0.0.1, and the JSON and
+  AirSim physics sockets take their packets on 127.0.0.1 when the simulator's address is 127.x. No socket is open to the LAN.
+- **ESC rpm** (copter; `SITL.h`, `SIM_Aircraft.h/.cpp`, `SIM_AirSim.h/.cpp`, `AP_ESC_Telem/AP_ESC_Telem_SITL.cpp`): the rotor
+  rpm the simulator sends in its AirSim packet ("rotors") goes into the ESC telemetry (ESC.RPM), a float array in that packet
+  ends at its own `]`, and the ESC voltage is the battery's.
+
+`git log koafc-sitl-4.6.3..koafc-sitl-4.6.3-2` (and the same for the other two) shows the exact changes. Build as above, with
+the -2 tag checked out.
+
 ## Licence
 
 ArduPilot is free software under the GNU General Public License version 3 or later; see `COPYING.txt`. KOAFC's
