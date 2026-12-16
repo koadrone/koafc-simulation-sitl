@@ -57,7 +57,8 @@ AirSim::AirSim(const char *frame_str) :
 */
 void AirSim::set_interface_ports(const char* address, const int port_in, const int port_out)
 {
-    static const char *port_in_addr = "0.0.0.0";
+    // KOAFC: the simulator on this PC sends the sensor packets - take them on the loopback only, never from the LAN
+    const char *port_in_addr = strncmp(address, "127.", 4) == 0 ? "127.0.0.1" : "0.0.0.0";
 
     if (!sock.bind(port_in_addr, port_in)) {
 		printf("Unable to bind Airsim sensor_in socket at port %u - Error: %s\n",
